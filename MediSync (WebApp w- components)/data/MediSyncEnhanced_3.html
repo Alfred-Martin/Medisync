@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MediSync - Pill Management System</title>
+
+    <link rel="manifest" href="/manifest.json">
+    
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MediSync">
+    
+    <link rel="stylesheet" href="MediSyncEnhanced_3.css">
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(reg => console.log('✅ Service Worker registered'))
+                    .catch(err => console.log('❌ Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</head>
+<body>
+    <button class="install-button hidden" id="installButton">
+        <span class="install-icon">📥</span>
+        <span class="install-text">Install App</span>
+    </button>
+
+    <div class="container">
+        <div class="options-menu" id="optionsMenu">
+            <div class="menu-header">
+                <h3>Menu</h3>
+                <button class="close-menu-btn" onclick="closeMenu()">✖️</button>
+            </div>
+            <button class="menu-item" onclick="navigateToPage('upcoming')">
+                <span class="menu-icon">📅</span>
+                <span>Upcoming Medicines</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('container-select')">
+                <span class="menu-icon">💊</span>
+                <span>Pill Containers</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('summary')">
+                <span class="menu-icon">📋</span>
+                <span>Summary</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('history')">
+                <span class="menu-icon">📜</span>
+                <span>History</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('caregiver')">
+                <span class="menu-icon">👨‍⚕️</span>
+                <span>Caregiver Dashboard</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('refills')">
+                <span class="menu-icon">🔄</span>
+                <span>Refill Management</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('sms-settings')">
+                <span class="menu-icon">📱</span>
+                <span>SMS Settings</span>
+            </button>
+            <button class="menu-item" onclick="navigateToPage('settings')">
+                <span class="menu-icon">⚙️</span>
+                <span>Settings</span>
+            </button>
+            <button class="menu-item" onclick="logout()">
+                <span class="menu-icon">🔓</span>
+                <span>Logout</span>
+            </button>
+            <button class="menu-item" onclick="openPrivacyFromMenu()">
+                <span class="menu-icon">📄</span>
+                <span>Privacy & Terms</span>
+            </button>
+            <button class="menu-item delete-all-btn" onclick="confirmDeleteAll()">
+                <span class="menu-icon">🗑️</span>
+                <span>Delete All Configuration</span>
+            </button>
+        </div>
+
+        <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+        <button class="sos-button" id="sosButton" onclick="triggerSOS()">
+            <span class="sos-icon">🚨</span>
+            <span class="sos-text">SOS</span>
+        </button>
+
+        <div class="voice-indicator" id="voiceIndicator">
+            <span class="voice-icon">🎤</span>
+            <span class="voice-text">Listening...</span>
+        </div>
+
+        <div class="page active" id="startup">
+            <div class="header">
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered">
+                <div class="logo">
+                    <h1>💊 MediSync</h1>
+                    <p>Smart Pill Management System</p>
+                </div>
+                <button class="main-btn" onclick="handleStartButton()">Start</button>
+            </div>
+        </div>
+
+<div class="privacy-modal-overlay" id="privacyModalOverlay">
+    <div class="privacy-modal">
+        <div class="privacy-modal-header">
+            <h2>Privacy Policy & Terms</h2>
+            <button class="close-privacy-modal" id="closePrivacyBtn" onclick="closePrivacyModal()">✖️</button>
+        </div>
+        <div class="privacy-modal-content">
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>1. Introduction</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p>Welcome to MediSync! This app helps you remember to take your medicine on time. We care about your privacy and want to explain what information we collect and how we use it in simple terms that everyone can understand.</p>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>2. Personal Data We Collect</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>We keep the following information:</strong></p>
+                    <ul>
+                        <li>Your medicine schedule and how many pills to take</li>
+                        <li>Your name (to personalize your reminders)</li>
+                        <li>Phone numbers of your family or caregivers</li>
+                        <li>When you took your medicine (history)</li>
+                        <li>Pictures taken when medicine comes out</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>3. Data Protection & Security</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>How we keep your information safe:</strong></p>
+                    <ul>
+                        <li>Everything is saved only on your device - nowhere else</li>
+                        <li>Your information never goes to the internet or cloud</li>
+                        <li>You need to enter a password to use the app</li>
+                        <li>Only you and people you trust can see your information</li>
+                        <li>You can delete everything anytime you want</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>4. Text Message Reminders</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>About text message reminders:</strong></p>
+                    <ul>
+                        <li>We can send you reminder texts about your medicine</li>
+                        <li>Text messages use your phone's normal texting plan (standard rates apply)</li>
+                        <li>You decide which phone numbers get the messages</li>
+                        <li>You can turn off text messages anytime in settings</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>5. Pictures & Verification</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>About pictures taken by the app:</strong></p>
+                    <ul>
+                        <li>We can take pictures when medicine comes out (optional)</li>
+                        <li>Pictures stay only on your device, not online</li>
+                        <li>Your caregivers can look at pictures to check if medicine was taken</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>6. Your Rights</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>What you can do with your information:</strong></p>
+                    <ul>
+                        <li>Your information belongs to YOU</li>
+                        <li>You can save a copy of all your data</li>
+                        <li>You can erase everything from the system</li>
+                        <li>We never share your information with anyone else</li>
+                        <li>You can change your settings anytime</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>7. Important Disclaimer</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>⚠️ Please read this carefully:</strong></p>
+                    <p>MediSync helps remind you to take medicine, but it is NOT a doctor and NOT a substitute for professional medical advice.</p>
+                    <ul>
+                        <li>Always talk to your real doctor about your medicine</li>
+                        <li>Follow your doctor's instructions for dosage and timing</li>
+                        <li>This app is just a helper - your doctor knows best</li>
+                        <li>If you have health questions, ask your doctor or pharmacist</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>8. Help & Support</span>
+                    <span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-body">
+                    <p><strong>Need Help?</strong></p>
+                    
+                    <p><strong>Technical Issues:</strong> Contact your system administrator or the person who installed MediSync.</p>
+                    
+                    <p><strong>Medical Questions:</strong> Always consult your doctor or pharmacist. For emergencies, call 911 or use the SOS button.</p>
+                    
+                    <p><strong>Setup Assistance:</strong> Refer to the user manual or ask your caregiver for guidance.</p>
+                    
+                    <p style="margin-top: 16px; padding: 12px; background: var(--background-color); border-radius: 8px; border-left: 4px solid var(--success-color);">
+                        <strong>📞 Remember:</strong> MediSync is a reminder tool, not a replacement for medical care. Always follow your doctor's instructions.
+                    </p>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="privacy-modal-footer">
+            <label class="day-checkbox-full">
+                <input type="checkbox" id="agreeTerms">
+                <span>I understand and agree to these terms</span>
+            </label>
+            <button class="main-btn" onclick="acceptTermsAndProceed()">Continue</button>
+        </div>
+    </div>
+</div>
+
+        <div class="form-group">
+            <label class="day-checkbox-full">
+                <input type="checkbox" id="agreeTerms">
+                <span>I understand and agree to these terms</span>
+            </label>
+        </div>
+
+        <button class="main-btn" onclick="acceptTermsAndProceed()">Continue</button>
+    </div>
+</div>
+
+        <div class="page" id="setup-passcode">
+            <div class="header">
+                <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered">
+                <h2 class="page-title">🔒 Create Passcode</h2>
+                <p class="help-text" style="text-align: center; margin-bottom: 24px;">
+                    Protect your medication data with a secure passcode
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Enter Passcode (4-6 digits)</label>
+                    <input type="password" class="form-input passcode-input" id="newPasscode" 
+                           placeholder="••••" maxlength="6" pattern="[0-9]*" inputmode="numeric">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm Passcode</label>
+                    <input type="password" class="form-input passcode-input" id="confirmPasscode" 
+                           placeholder="••••" maxlength="6" pattern="[0-9]*" inputmode="numeric">
+                </div>
+
+                <div class="warning-box">
+                    <p>
+                        <strong>⚠️ Important:</strong> Remember this passcode! 
+                        If forgotten, you'll need to reset the entire system.
+                    </p>
+                </div>
+
+                <button class="main-btn" onclick="createPasscode()">Create Passcode</button>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div class="page" id="login">
+            <div class="header">
+                <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered">
+                <div class="logo">
+                    <h1>🔒 MediSync</h1>
+                    <p>Enter your passcode to continue</p>
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" class="form-input passcode-input" id="loginPasscode" 
+                           placeholder="Enter passcode" maxlength="6" 
+                           pattern="[0-9]*" inputmode="numeric">
+                </div>
+
+                <button class="main-btn" onclick="verifyPasscode()">Unlock</button>
+                
+                <p class="help-text" style="text-align: center; margin-top: 24px;">
+                    Forgot passcode? Contact your administrator or reset the system.
+                </p>
+            </div>
+        </div>
+        <div class="page" id="sms-prompt">
+            <div class="header">
+                <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered">
+                <div class="sms-prompt-content">
+                    <div class="sms-prompt-icon">📱</div>
+                    <h2 class="page-title">Stay Connected</h2>
+                    <p class="sms-prompt-description">Would you like to receive SMS reminders when it's time to take medication? This helps ensure you never miss a dose.</p>
+                    <div class="yes-no-buttons">
+                        <button class="yes-btn" onclick="startSMSSetup()">Yes, Enable SMS</button>
+                        <button class="no-btn" onclick="skipSMSSetup()">Skip for Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="sms-setup-name">
+            <div class="header">
+                <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <h2 class="page-title">Patient Information</h2>
+                <div class="form-group">
+                    <label class="form-label">What is the patient's name?</label>
+                    <input type="text" class="form-input" id="smsSetupPatientName" placeholder="Enter patient name" autofocus
+                        pattern="[A-Za-z\s]+" 
+                        title="Only letters and spaces are allowed"
+                        onkeypress="return /[a-zA-Z\s]/.test(event.key)">
+                </div>
+                <button class="main-btn" onclick="proceedToPhoneSetup()">Continue</button>
+            </div>
+        </div>
+
+        <div class="page" id="sms-setup-phone">
+            <div class="header">
+                <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <h2 class="page-title">Caregiver Contact</h2>
+                
+            <div class="form-group">
+                    <div class="phone-format-info">
+                        <h4>🇵🇭 Philippines Phone Format</h4>
+                        <p>+63 format</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Caregiver Phone Number</label>
+                    <input type="tel" class="form-input" id="smsSetupPhoneNumber" 
+                    placeholder="+63 917 123 4567"
+                    maxlength="16"
+                    pattern="\+63\s?\d{3}\s?\d{3}\s?\d{4}"
+                    title="Format: +63 917 123 4567"
+                    oninput="formatPhoneNumber(this)">
+                </div>
+
+                <button class="main-btn" onclick="proceedToTimingSetup()">Continue</button>
+            </div>
+        </div>
+
+        <div class="page" id="sms-setup-timing">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <h2 class="page-title">SMS Timing</h2>
+                <p class="help-text" style="text-align: center; margin-bottom: 24px;">When would you like to receive SMS reminders?</p>
+
+                <div class="timing-options">
+                    <div class="timing-option">
+                        <input type="checkbox" id="setup-timing-before" value="before" onchange="toggleSetupTimingOption('before')">
+                        <label for="setup-timing-before">Send before medicine time</label>
+                    </div>
+
+                    <div class="custom-time-input" id="setupBeforeTimeInput">
+                        <div class="time-input-group">
+                            <span>Send</span>
+                            <input type="number" id="setupBeforeMinutes" min="1" max="120" value="15" placeholder="15">
+                            <span>minutes before</span>
+                        </div>
+                    </div>
+
+                    <div class="timing-option">
+                        <input type="checkbox" id="setup-timing-exact" value="exact" checked>
+                        <label for="setup-timing-exact">Send at exact medicine time</label>
+                    </div>
+                    </div>
+
+<button class="main-btn" onclick="proceedToSMSConfirmation()">Continue</button>
+            </div>
+        </div>
+
+                <div class="page" id="sms-setup-confirmation">
+            <div class="header">
+                <div></div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                </div>
+            </div>
+            <div class="page-content">
+                <h2 class="page-title">Confirm SMS Settings</h2>
+                
+                <div style="background: var(--surface-color); border: 2px solid var(--border-color); border-radius: 16px; padding: 20px; margin: 20px 0;">
+                    <h3 style="margin-bottom: 16px;">📋 Summary</h3>
+                    <div id="smsConfirmationContent" style="min-height: 200px;">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+
+                <div class="yes-no-buttons" style="margin-top: 32px;">
+                    <button class="no-btn" onclick="goBack()">Go Back</button>
+                    <button class="yes-btn" onclick="confirmSMSSetup()">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="sms-setup-success">
+            <div class="header">
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered">
+                <div class="sms-prompt-content">
+                    <div class="success-icon">✓</div>
+                    <h2 class="page-title" style="color: var(--success-color);">SMS Notifications Enabled!</h2>
+                    <p class="sms-prompt-description">You will receive text messages when it's time to take medication.</p>
+                    <p class="help-text" style="margin-top: 16px;">Proceeding to container setup...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="container-select">
+            <div class="header">
+                <div class="header-left">
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Select Pill Container</h2>
+            <div class="container-grid" id="containerGrid">
+            </div>
+        </div>
+
+        <div class="page" id="configuration">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Configure Container <span id="currentContainer"></span></h2>
+            
+            <div class="form-group">
+                <label class="form-label">Medicine Name</label>
+                <div class="medicine-dropdown">
+                    <input type="text" class="form-input" id="medicineName" placeholder="Type to search or select from list" oninput="filterMedicines()" onclick="showMedicineDropdown()"
+                             placeholder="Type to search or select from list" 
+                                oninput="filterMedicines()" 
+                                onclick="showMedicineDropdown()"
+                                pattern="[A-Za-z\s]+" 
+                                title="Only letters and spaces are allowed"
+                                onkeypress="return /[a-zA-Z\s]/.test(event.key)">
+                    <div class="medicine-options" id="medicineOptions">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Quantity per Intake</label>
+                <div class="quantity-control">
+                    <button class="quantity-btn" onclick="changeQuantity(-1)">−</button>
+                    <div class="quantity-display" id="quantity">1</div>
+                    <button class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Repeat Interval</label>
+                <div class="interval-inputs">
+                    <div class="interval-input-wrapper">
+                        <label class="interval-label">Hours</label>
+                        <input type="number" class="time-input" id="intervalHours" placeholder="0" min="0" max="23" value="8">
+                    </div>
+                    <div class="interval-input-wrapper">
+                        <label class="interval-label">Minutes</label>
+                        <input type="number" class="time-input" id="intervalMinutes" placeholder="0" min="0" max="59" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Start Time</label>
+                <input type="time" class="form-input" id="startTime" value="08:00">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Repeat Days</label>
+                <div class="days-selector-full">
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="monday">
+                        <span>Monday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="tuesday">
+                        <span>Tuesday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="wednesday">
+                        <span>Wednesday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="thursday">
+                        <span>Thursday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="friday">
+                        <span>Friday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="saturday">
+                        <span>Saturday</span>
+                    </label>
+                    <label class="day-checkbox-full">
+                        <input type="checkbox" value="sunday">
+                        <span>Sunday</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveConfiguration()">Save Configuration</button>
+        </div>
+
+        <div class="page" id="next-container">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <div class="page-content centered">
+                <h2 class="page-title">Would you like to use another pill container?</h2>
+                <div class="yes-no-buttons">
+                    <button class="yes-btn" onclick="addAnotherContainer()">Yes</button>
+                    <button class="no-btn" onclick="showSummary()">No</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="summary">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Configuration Summary</h2>
+            
+            <div class="countdown-timer" id="countdownTimer" style="display: none;">
+                <div class="timer-label">Next Medicine Due In:</div>
+                <div class="timer-value" id="timerValue">--:--:--</div>
+                <div class="timer-medicine" id="timerMedicine">Loading...</div>
+            </div>
+            
+            <div id="summaryContent">
+            </div>
+            <button class="main-btn" onclick="confirmSummary()">Confirm & Continue</button>
+        </div>
+
+        <div class="page" id="upcoming">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Upcoming Medicines</h2>
+            
+            <div class="countdown-timer">
+                <div class="timer-label">Next Medicine Due In:</div>
+                <div class="timer-value" id="timerValueUpcoming">--:--:--</div>
+                <div class="timer-medicine" id="timerMedicineUpcoming">Loading...</div>
+            </div>
+            
+            <div id="upcomingContent">
+            </div>
+        </div>
+
+        <div class="page" id="history">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Medication History</h2>
+            
+            <div id="historyContent">
+            </div>
+        </div>
+
+        <div class="media-modal" id="mediaModal" onclick="closeMediaModal()">
+            <div class="media-modal-content" onclick="event.stopPropagation()">
+                <button class="close-modal-btn" onclick="closeMediaModal()">✖️</button>
+                <div id="mediaContainer">
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="caregiver">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Caregiver Dashboard</h2>
+            
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="adherenceRate">0%</div>
+                    <div class="stat-label">Adherence Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-value" id="totalDoses">0</div>
+                    <div class="stat-label">Total Doses</div>
+                </div>
+            </div>
+
+            <div class="caregiver-section">
+                <h3>Emergency Contacts</h3>
+                <div id="emergencyContacts">
+                </div>
+                <button class="secondary-btn" onclick="addEmergencyContact()">+ Add Contact</button>
+            </div>
+        </div>
+
+        <div class="page" id="refills">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">Refill Management</h2>
+            
+            <div id="refillContent">
+            </div>
+        </div>
+
+<div class="page" id="settings">
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+            <button class="home-btn" onclick="goHome()">🏠</button>
+        </div>
+        <div class="header-right">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        </div>
+    </div>
+    <h2 class="page-title">Settings</h2>
+    
+    <div class="settings-section">
+        <h3>Patient Information</h3>
+        <div class="form-group">
+            <label class="form-label">Patient Name</label>
+            <input type="text" class="form-input" id="patientName" placeholder="Enter patient name"
+                        placeholder="Enter patient name"
+                        pattern="[A-Za-z\s]+" 
+                        title="Only letters and spaces are allowed"
+                        onkeypress="return /[a-zA-Z\s]/.test(event.key)">
+        </div>
+        <button class="secondary-btn" onclick="savePatientName()">Save Patient Name</button>
+    </div>
+
+    <div class="settings-section">
+        <h3>Notifications</h3>
+        <div class="setting-item">
+            <label class="setting-label">
+                <span>Enable Push Notifications</span>
+                <input type="checkbox" id="pushNotifications" onchange="toggleNotifications()" class="toggle-switch">
+            </label>
+        </div>
+        <div class="setting-item">
+            <label class="setting-label">
+                <span>Enable Sound Alerts</span>
+                <input type="checkbox" id="soundAlerts" checked class="toggle-switch">
+            </label>
+        </div>
+        <button class="secondary-btn" onclick="testNotification()">Test Notification</button>
+    </div>
+
+    <div class="settings-section">
+        <h3>Emergency SOS</h3>
+        <div class="setting-item">
+            <label class="setting-label">
+                <span>Quick SOS Access</span>
+                <input type="checkbox" id="sosEnabled" checked class="toggle-switch">
+            </label>
+        </div>
+        <p class="help-text">When enabled, a red SOS button appears on all pages</p>
+    </div>
+
+    <div class="settings-section">
+        <h3>Humidity Alert</h3>
+        <div class="setting-item">
+            <label class="setting-label">
+                <span>High Humidity Warning</span>
+                <input type="checkbox" id="humidityAlertEnabled" checked class="toggle-switch">
+            </label>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Alert Threshold (%)</label>
+            <input type="number" class="form-input" id="humidityThreshold" value="70" min="0" max="100">
+        </div>
+        <p class="help-text">Alert when humidity exceeds this percentage</p>
+    </div>
+</div>
+
+        <div class="page" id="sms-settings">
+            <div class="header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackWithConfirmation()">← Back</button>
+                    <button class="home-btn" onclick="goHome()">🏠</button>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+            </div>
+            <h2 class="page-title">SMS Settings</h2>
+
+            <div id="smsStatusIndicator" style="margin-bottom: 16px; text-align: center;">
+                Checking SMS module status...
+            </div>
+
+            <div class="sms-info-card">
+                <h3>📱 Automated SMS Reminders</h3>
+                <p>Send medication reminders to caregiver's phone via SMS</p>
+            </div>
+
+            <div class="settings-section">
+                <h3>Caregiver Phone Number *</h3>
+                <p class="help-text">At least one phone number is required for SMS notifications</p>
+                
+                <div id="phoneList" class="phone-list">
+                </div>
+
+                <div class="form-group">
+                    <div class="phone-format-info">
+                        <h4>🇵🇭 Philippines Phone Format</h4>
+                        <p>+63 format</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Add Phone Number</label>
+                    <input type="tel" class="form-input" id="newPhoneNumber" placeholder="+63 917 123 4567">
+                </div>
+
+                <button class="secondary-btn" onclick="addPhoneNumber()">+ Add Phone Number</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>SMS Message Template</h3>
+                <p class="help-text">Choose a template or create your own custom message</p>
+
+                <div class="message-template-selector">
+                    <div class="template-option" onclick="selectTemplate('default')" id="template-default">
+                        <h4>📋 Default Template</h4>
+                        <p>Reminder: [PATIENT] needs to take [MEDICINE] ([QUANTITY] pill(s)) at [TIME]</p>
+                    </div>
+
+                    <div class="template-option" onclick="selectTemplate('simple')" id="template-simple">
+                        <h4>💊 Simple Template</h4>
+                        <p>[PATIENT] - Time to take [MEDICINE] at [TIME]</p>
+                    </div>
+
+                    <div class="template-option" onclick="selectTemplate('detailed')" id="template-detailed">
+                        <h4>📝 Detailed Template</h4>
+                        <p>Hello! This is a reminder that [PATIENT] needs to take [QUANTITY] pill(s) of [MEDICINE] at [TIME] from Container [CONTAINER]. Please ensure medication is taken on time.</p>
+                    </div>
+
+                    <div class="template-option" onclick="selectTemplate('custom')" id="template-custom">
+                        <h4>✏️ Custom Template</h4>
+                        <p>Write your own message</p>
+                    </div>
+                </div>
+
+                <div class="form-group" id="customMessageGroup" style="display: none;">
+                    <label class="form-label">Custom Message</label>
+                    <textarea class="form-input" id="customMessage" rows="4" placeholder="Write your custom SMS message here...
+
+                    Available variables:
+                    [PATIENT] - Patient name
+                    [MEDICINE] - Medicine name
+                    [QUANTITY] - Number of pills
+                    [TIME] - Scheduled time
+                    [CONTAINER] - Container number
+                    [DATE] - Current date"></textarea>
+                    <p class="help-text">Use variables in square brackets like [PATIENT] and [MEDICINE]</p>
+                </div>
+
+                <div class="message-preview">
+                    <h4>Message Preview:</h4>
+                    <p id="messagePreview">Select a template to see preview</p>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>SMS Timing Options</h3>
+                <p class="help-text">Choose when to send SMS reminders</p>
+
+                <div class="timing-options">
+                    <div class="timing-option">
+                        <input type="checkbox" id="timing-before" value="before" onchange="toggleTimingOption('before')">
+                        <label for="timing-before">Send before medicine time</label>
+                    </div>
+
+                    <div class="custom-time-input" id="beforeTimeInput">
+                        <div class="time-input-group">
+                            <span>Send</span>
+                            <input type="number" id="beforeMinutes" min="1" max="120" value="15" placeholder="15">
+                            <span>minutes before</span>
+                        </div>
+                    </div>
+
+                    <div class="timing-option">
+                        <input type="checkbox" id="timing-exact" value="exact" onchange="toggleTimingOption('exact')">
+                        <label for="timing-exact">Send at exact medicine time</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Test SMS</h3>
+                <p class="help-text">Send a test SMS to verify your settings</p>
+                <button class="test-sms-btn" onclick="sendTestSMS()">📱 Send Test SMS</button>
+            </div>
+>
+            <button class="save-btn" onclick="saveSMSSettings()">Save SMS Settings</button>
+        </div>
+
+        <div class="page" id="reminder">
+            <div class="header">
+                <div></div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+            <div class="page-content centered reminder-content">
+                <div class="reminder-icon">⏰</div>
+                <h1 class="reminder-title">Time to Take Your Medicine!</h1>
+                <div class="reminder-medicine" id="reminderMedicine">Loading...</div>
+                <div class="reminder-details" id="reminderDetails"></div>
+                <button class="done-btn" onclick="markAsDone()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="MediSyncEnhanced_3.js"></script>
+</body>
+</html>
